@@ -415,7 +415,8 @@ atau layanan eksternal tidak termasuk.
     details.
 -   Use actual screenshots/images supplied by the owner. If unavailable,
     use clean typographic placeholders that are clearly placeholders.
--   No autoplay sound or background video.
+-   Optional CMS-managed music may autoplay when the browser permits it.
+    Provide visible playback controls. Keep background video disabled.
 -   No cursor-following effects that impair usability.
 
 ## 10. Non-functional requirements

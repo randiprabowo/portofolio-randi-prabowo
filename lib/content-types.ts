@@ -27,6 +27,7 @@ export interface Settings extends RecordBase {
   seoTitle?: Localized;
   seoDescription?: Localized;
   profileImage?: Photo;
+  musicUrl?: string | null;
   resumeUrl?: string;
   resumeLabel?: Localized;
   resumeLanguage?: Locale;

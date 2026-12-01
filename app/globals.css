@@ -153,6 +153,24 @@ summary:hover {
   padding-block: 32px;
   border-top: 1px solid var(--line);
 }
+.music-player {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding-block: 8px;
+  font: 0.8125rem/1.5 var(--mono);
+  color: var(--muted);
+}
+.music-player audio {
+  display: block;
+  width: min(100%, 300px);
+  min-width: 0;
+}
+@media (max-width: 460px) {
+  .music-player { justify-content: flex-start; }
+}
 .site-footer p {
   color: var(--muted);
   font-size: 0.875rem;

@@ -121,6 +121,16 @@ const siteSettings = defineType({
     loc("availabilityStatus", "Availability"),
     defineField({ name: "profileImage", type: "photo", title: "Portrait" }),
     defineField({
+      name: "backgroundMusic",
+      title: "Background music (MP3)",
+      type: "file",
+      description: "Upload or replace the track, or clear this field to remove the player. Publish to update both languages.",
+      options: { accept: "audio/mpeg,.mp3" },
+      validation: (rule) => rule.custom((file) =>
+        !file || file.asset?._ref.endsWith("-mp3") || "Choose an MP3 file.",
+      ),
+    }),
+    defineField({
       name: "resumeFile",
       title: "CV (PDF)",
       type: "file",

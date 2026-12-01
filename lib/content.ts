@@ -32,7 +32,7 @@ const options = { next: { revalidate: 60 } };
 export const getSettings = cache(async (): Promise<Settings | null> =>
   client
     ? client.fetch(
-        '*[_id == "siteSettings"][0]{..., "resumeUrl":resumeFile.asset->url}',
+        '*[_id == "siteSettings"][0]{..., "resumeUrl":resumeFile.asset->url, "musicUrl":backgroundMusic.asset->url}',
         {},
         options,
       )

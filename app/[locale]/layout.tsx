@@ -6,6 +6,7 @@ import "../theme.css";
 import { themeBootstrap } from "@/lib/theme";
 import { locales, readLocale, shell } from "@/lib/locale";
 import { Header } from "@/components/Header";
+import { BackgroundMusic } from "@/components/BackgroundMusic";
 import { Footer } from "@/components/Footer";
 import { getSettings, getSocials } from "@/lib/content";
 import { cv } from "@/lib/links";
@@ -31,6 +32,9 @@ export default async function Layout({
           {shell[locale].skip}
         </a>
         <Header locale={locale} resume={cv(profile, locale)} />
+        {profile?.musicUrl && (
+          <BackgroundMusic key={profile.musicUrl} src={profile.musicUrl} locale={locale} />
+        )}
         <main id="main" tabIndex={-1} className="container">
           {children}
         </main>
