@@ -154,22 +154,38 @@ summary:hover {
   border-top: 1px solid var(--line);
 }
 .music-player {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  padding-block: 8px;
-  font: 0.8125rem/1.5 var(--mono);
-  color: var(--muted);
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 4;
 }
-.music-player audio {
-  display: block;
-  width: min(100%, 300px);
-  min-width: 0;
+.music-cassette {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  cursor: pointer;
+  border-radius: 6px;
+  color: var(--text);
 }
-@media (max-width: 460px) {
-  .music-player { justify-content: flex-start; }
+.music-cassette[data-playing="true"],
+.music-cassette:hover {
+  color: var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cassette-reel {
+    transform-origin: 0 0;
+    animation: wind-tape 3s linear infinite paused;
+  }
+  .music-cassette[data-playing="true"] .cassette-reel {
+    animation-play-state: running;
+  }
+  @keyframes wind-tape {
+    to { transform: rotate(1turn); }
+  }
+}
+@media (scripting: none) {
+  .music-player { display: none; }
 }
 .site-footer p {
   color: var(--muted);

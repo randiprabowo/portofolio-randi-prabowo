@@ -45,7 +45,7 @@ The import targets `fpaz2q9j/production`. It checks the reviewed portrait and PD
 
 Fill both languages for each localized field you use. For images, upload an owner-supplied asset, write meaningful alt text in both languages, and set the hotspot when a subject should stay in the crop. Upload a PDF through the CV field to enable downloads in the header, home and contact views. The public email opens a mail client.
 
-Under **Profile & site settings → Background music (MP3)**, upload a track and select **Publish**. Replace the file to change songs, or clear the field and publish to hide the player. Both languages use the same track. It loops when played. Browsers that block audible autoplay show a native Play control. Pausing the music keeps it paused for the rest of the tab session, until the visitor plays it again.
+Under **Profile & site settings → Background music (MP3)**, upload a track and select **Publish**. Replace the file to change songs, or clear the field and publish to hide the player. Both languages use the same looping track. The portfolio attempts playback on arrival and retries on the first click or tap if the browser requires interaction. The floating cassette pauses or resumes playback. A visitor’s pause applies throughout the tab session. The reels stay still when reduced motion is enabled.
 
 Use **Publish** to release changes. Drafts remain private to authorized Studio members. Use the document actions to unpublish or delete an entry. Smaller display-order values appear first. Featured projects precede other projects. The public site revalidates on requests after a 60-second cache interval. The first request after expiry can receive the previous version while Next.js refreshes it.
 
