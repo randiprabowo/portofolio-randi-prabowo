@@ -133,7 +133,40 @@ async function checkPortfolio(colorScheme) {
   await page.close();
   console.log(colorScheme + ": bilingual routes, six viewport widths, axe, keyboard, links and no-JavaScript rendering passed.");
 }
+// A browser can reject playback both on arrival and on the first interaction.
+async function checkMusicRetry() {
+  const page = await browser.newPage();
+  try {
+    await page.addInitScript(() => {
+      const play = HTMLMediaElement.prototype.play;
+      let denied = 0;
+      HTMLMediaElement.prototype.play = function () {
+        if (this instanceof HTMLAudioElement && denied < 2) {
+          denied++;
+          document.documentElement.dataset.denied = String(denied);
+          return Promise.reject(new DOMException("Gesture required", "NotAllowedError"));
+        }
+        return play.call(this);
+      };
+    });
+    await page.goto(origin + "/id");
+    const cassette = page.locator(".music-cassette");
+    if (!(await cassette.count())) return; // The CMS track is optional.
+    await page.waitForFunction(() => document.documentElement.dataset.denied === "1");
+    await page.locator("h1").click();
+    await page.waitForFunction(() => document.documentElement.dataset.denied === "2");
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => document.querySelector("audio").currentTime > 0);
+    await cassette.click();
+    await page.locator("h1").click();
+    assert.ok(await page.locator("audio").evaluate((audio) => audio.paused));
+    console.log("Music plays after repeated autoplay denials and respects a later pause.");
+  } finally {
+    await page.close();
+  }
+}
 try {
+  await checkMusicRetry();
   await checkPortfolio("dark");
   await checkPortfolio("light");
   await checkThemePreferences(browser, origin);

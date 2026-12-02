@@ -17,6 +17,7 @@ function rememberPause(paused: boolean) {
 export function BackgroundMusic({ src, locale }: { src: string; locale: Locale }) {
   const audio = useRef<HTMLAudioElement>(null);
   const button = useRef<HTMLButtonElement>(null);
+  const pendingGestures = useRef<AbortController | null>(null);
   const [state, setState] = useState<"playing" | "loading" | "paused" | "error">("paused");
   const playing = state === "playing";
   const labels = locale === "id"
@@ -36,24 +37,29 @@ export function BackgroundMusic({ src, locale }: { src: string; locale: Locale }
       // A browser can allow playback while restricting storage.
     }
     const gestures = new AbortController();
-    const retryOnClick = (event: MouseEvent) => {
+    pendingGestures.current = gestures;
+    function tryPlayback() {
+      if (!player || gestures.signal.aborted) return;
+      void player.play().then(() => gestures.abort(), (error: DOMException) => {
+        // Some browsers accept a click but reject the preceding touch event.
+        if (error.name !== "NotAllowedError" && error.name !== "AbortError") gestures.abort();
+      });
+    }
+    const retryOnGesture = (event: Event) => {
       if (!event.isTrusted) return;
-      gestures.abort();
-      // The cassette handles its own click, including keyboard activation.
+      if (event instanceof KeyboardEvent && !["Enter", " "].includes(event.key)) return;
       if (button.current && event.composedPath().includes(button.current)) return;
-      if (player.paused) {
-        void player.play().catch(() => {});
-      }
+      if (player.paused) tryPlayback();
     };
     if (shouldPlay) {
-      void player.play().catch((error: DOMException) => {
-        if (error.name === "NotAllowedError" && !gestures.signal.aborted) {
-          document.addEventListener("click", retryOnClick, { capture: true, signal: gestures.signal });
-        }
-      });
+      for (const event of ["touchend", "click", "keydown"]) {
+        document.addEventListener(event, retryOnGesture, { capture: true, passive: true, signal: gestures.signal });
+      }
+      tryPlayback();
     }
     return () => {
       gestures.abort();
+      pendingGestures.current = null;
       player.pause();
     };
   }, [src]);
@@ -62,6 +68,7 @@ export function BackgroundMusic({ src, locale }: { src: string; locale: Locale }
     const player = audio.current;
     if (!player) return;
     if (!player.paused) {
+      pendingGestures.current?.abort();
       rememberPause(true);
       player.pause();
       return;
@@ -75,7 +82,7 @@ export function BackgroundMusic({ src, locale }: { src: string; locale: Locale }
   return (
     <aside className="music-player" aria-label={locale === "id" ? "Musik" : "Music"}>
       <audio ref={audio} src={src} hidden loop preload="none"
-        onPlaying={() => { rememberPause(false); setState("playing"); }}
+        onPlaying={() => { pendingGestures.current?.abort(); rememberPause(false); setState("playing"); }}
         onPause={() => setState("paused")}
         onWaiting={event => { if (!event.currentTarget.paused) setState("loading"); }}
         onError={() => setState("error")} />
