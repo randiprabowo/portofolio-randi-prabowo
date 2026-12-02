@@ -18,7 +18,7 @@ export function BackgroundMusic({ src, locale }: { src: string; locale: Locale }
   const audio = useRef<HTMLAudioElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const pendingGestures = useRef<AbortController | null>(null);
-  const [state, setState] = useState<"playing" | "loading" | "paused" | "error">("paused");
+  const [state, setState] = useState<"playing" | "loading" | "paused" | "blocked" | "error">("paused");
   const playing = state === "playing";
   const labels = locale === "id"
     ? { play: "Putar musik", pause: "Jeda musik", retry: "Gagal memuat lagu. Coba lagi" }
@@ -42,7 +42,9 @@ export function BackgroundMusic({ src, locale }: { src: string; locale: Locale }
       if (!player || gestures.signal.aborted) return;
       void player.play().then(() => gestures.abort(), (error: DOMException) => {
         // Some browsers accept a click but reject the preceding touch event.
-        if (error.name !== "NotAllowedError" && error.name !== "AbortError") gestures.abort();
+        if (gestures.signal.aborted) return;
+        if (error.name === "NotAllowedError") setState("blocked");
+        else if (error.name !== "AbortError") gestures.abort();
       });
     }
     const retryOnGesture = (event: Event) => {
@@ -75,7 +77,8 @@ export function BackgroundMusic({ src, locale }: { src: string; locale: Locale }
     }
     if (player.error) player.load();
     void player.play().catch((error: DOMException) => {
-      if (error.name !== "AbortError") setState("error");
+      if (error.name === "NotAllowedError") setState("blocked");
+      else if (error.name !== "AbortError") setState("error");
     });
   }
 
@@ -87,7 +90,8 @@ export function BackgroundMusic({ src, locale }: { src: string; locale: Locale }
         onWaiting={event => { if (!event.currentTarget.paused) setState("loading"); }}
         onError={() => setState("error")} />
       <button ref={button} type="button" className="music-cassette" data-playing={playing}
-        aria-label={label} title={label} onClick={toggleMusic}>
+        aria-label={state === "blocked" ? `Play It · ${label}` : label} title={label} onClick={toggleMusic}>
+        {state === "blocked" && <span lang="en" className="music-prompt">Play It</span>}
         <svg viewBox="0 0 48 34" width="40" height="30" fill="none" aria-hidden="true">
           <rect x="1.5" y="2" width="45" height="30" rx="4" fill="var(--surface)" stroke="currentColor" strokeWidth="1.8" />
           <rect x="6" y="7" width="36" height="15" rx="7.5" fill="var(--bg)" stroke="currentColor" />

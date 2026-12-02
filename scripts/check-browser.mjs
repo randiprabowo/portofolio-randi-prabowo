@@ -134,8 +134,8 @@ async function checkPortfolio(colorScheme) {
   console.log(colorScheme + ": bilingual routes, six viewport widths, axe, keyboard, links and no-JavaScript rendering passed.");
 }
 // A browser can reject playback both on arrival and on the first interaction.
-async function checkMusicRetry() {
-  const page = await browser.newPage();
+async function checkMusicRetry(locale, colorScheme) {
+  const page = await browser.newPage({ colorScheme, viewport: { width: 360, height: 740 } });
   try {
     await page.addInitScript(() => {
       const play = HTMLMediaElement.prototype.play;
@@ -149,24 +149,35 @@ async function checkMusicRetry() {
         return play.call(this);
       };
     });
-    await page.goto(origin + "/id");
+    await page.goto(origin + "/" + locale);
     const cassette = page.locator(".music-cassette");
     if (!(await cassette.count())) return; // The CMS track is optional.
+    const prompt = cassette.getByText("Play It", { exact: true });
     await page.waitForFunction(() => document.documentElement.dataset.denied === "1");
+    await prompt.waitFor();
+    const icon = cassette.locator("svg");
+    assert.equal(await prompt.evaluate(el => getComputedStyle(el).color), await icon.evaluate(el => getComputedStyle(el).color));
+    const textBox = await prompt.boundingBox();
+    const iconBox = await icon.boundingBox();
+    assert.ok(textBox.y < iconBox.y && textBox.y + textBox.height / 2 < iconBox.y);
     await page.locator("h1").click();
     await page.waitForFunction(() => document.documentElement.dataset.denied === "2");
-    await page.keyboard.press("Enter");
+    if (locale === "id") await prompt.click();
+    else await page.keyboard.press("Enter");
     await page.waitForFunction(() => document.querySelector("audio").currentTime > 0);
+    await prompt.waitFor({ state: "hidden" });
     await cassette.click();
     await page.locator("h1").click();
     assert.ok(await page.locator("audio").evaluate((audio) => audio.paused));
+    assert.equal(await prompt.count(), 0);
     console.log("Music plays after repeated autoplay denials and respects a later pause.");
   } finally {
     await page.close();
   }
 }
 try {
-  await checkMusicRetry();
+  await checkMusicRetry("id", "dark");
+  await checkMusicRetry("en", "light");
   await checkPortfolio("dark");
   await checkPortfolio("light");
   await checkThemePreferences(browser, origin);
